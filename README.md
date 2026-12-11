@@ -4,7 +4,7 @@ A Streamlit chatbot that answers questions from a small MIT Admissions FAQ datas
 
 ## How it works
 
-Pandas reads the CSV or a JSON array, drops incomplete and duplicate rows, and prepares one text document per FAQ. Sentence Transformers embeds each document once per dataset version. FAISS searches those embeddings using cosine similarity. It returns up to three rows with scores of at least 0.30. A local llama.cpp server runs the Hugging Face Qwen2.5 1.5B Instruct model and receives the current question and those rows. The model selects the FAQ that answers the question. Python displays the selected row’s answer verbatim to prevent the model from changing facts. If retrieval finds no match or the model selects no answer, the reply is:
+Pandas reads the CSV or a JSON array, drops incomplete and duplicate rows, and prepares one text document per FAQ. Sentence Transformers embeds each document once per dataset version. FAISS searches those embeddings using cosine similarity. It returns up to three rows with scores of at least 0.30. A local llama.cpp server runs the Hugging Face Qwen2.5 1.5B Instruct model and receives the current question and those rows. The model selects the FAQ that answers the question. It then writes a concise answer using only that FAQ as context. If retrieval finds no match or the model selects no answer, the reply is:
 
 > I could not find this information in the provided dataset.
 
@@ -38,7 +38,7 @@ Optional environment variables:
 
 ## Try these questions
 
-- Can international applicants request a fee waiver? The answer should say yes and identify the Fee Waiver Request section.
+- Can international applicants request a fee waiver? The answer should confirm that international applicants are eligible.
 - Can I decide what to study after enrolling? The answer should say students choose their major at the end of their first year.
 - How much is the MIT application fee? The chatbot should return the fallback because the FAQ dataset covers waiver eligibility but contains no fee amount.
 
