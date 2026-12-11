@@ -4,7 +4,7 @@ A Streamlit chatbot that answers questions from a small MIT Admissions FAQ datas
 
 ## How it works
 
-Pandas reads the CSV or a JSON array, drops incomplete and duplicate rows, and prepares one text document per FAQ. Sentence Transformers embeds each document once per dataset version. FAISS searches those embeddings using cosine similarity. It returns up to three rows with scores of at least 0.30. A local llama.cpp server runs the Hugging Face Qwen2.5 1.5B Instruct model and receives the current question and those rows. If retrieval finds no match, or the model finds insufficient evidence in the context, the intended reply is:
+Pandas reads the CSV or a JSON array, drops incomplete and duplicate rows, and prepares one text document per FAQ. Sentence Transformers embeds each document once per dataset version. FAISS searches those embeddings using cosine similarity. It returns up to three rows with scores of at least 0.30. A local llama.cpp server runs the Hugging Face Qwen2.5 1.5B Instruct model and receives the current question and those rows. The model selects the FAQ that answers the question. Python displays the selected row’s answer verbatim to prevent the model from changing facts. If retrieval finds no match or the model selects no answer, the reply is:
 
 > I could not find this information in the provided dataset.
 
@@ -16,7 +16,7 @@ Install Python 3.10 or later and download the [llama.cpp release](https://github
 llama-server -m /path/to/qwen2.5-1.5b-instruct-q4_k_m.gguf --alias qwen-faq --host 127.0.0.1 --port 8089 -c 2048
 ```
 
-If the executable is outside your PATH, run it by its full path.
+If the executable is outside your PATH, run it by its full path. On Linux, if the release archive's shared libraries are beside the executable, set `LD_LIBRARY_PATH` to that directory before starting the server.
 
 From the project directory:
 
@@ -24,7 +24,7 @@ From the project directory:
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m streamlit run app.py
+python -m streamlit run app.py --browser.gatherUsageStats false
 ```
 
 On Windows PowerShell, activate the venv with `.\.venv\Scripts\Activate.ps1`. Initial setup requires internet access to install dependencies and download both models. Local generation uses no API key.
